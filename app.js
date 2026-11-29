@@ -1,0 +1,35 @@
+// BookNest starter storefront. Uses local sample data until API_BASE_URL is configured.
+const API_BASE_URL = ''; // Example: https://your-api-id.execute-api.ap-south-1.amazonaws.com
+const sampleBooks = [
+  {id:1,title:'The Quiet Forest',author:'Mira Bennett',category:'Fiction',price:399,description:'A gentle story about finding home in unexpected places.',color:'#456b58',coverTitle:'THE QUIET FOREST'},
+  {id:2,title:'Build Tomorrow',author:'Arjun Mehta',category:'Technology',price:549,description:'A practical guide to thinking clearly about technology and the future.',color:'#355d79',coverTitle:'BUILD TOMORROW'},
+  {id:3,title:'The Art of Enough',author:'Nora Williams',category:'Self-help',price:329,description:'Small, thoughtful habits for a more intentional life.',color:'#b96d4d',coverTitle:'THE ART OF ENOUGH'},
+  {id:4,title:'Numbers That Matter',author:'Dev Shah',category:'Business',price:499,description:'Make better decisions by asking better questions of data.',color:'#655c82',coverTitle:'NUMBERS THAT MATTER'},
+  {id:5,title:'A Universe Within',author:'Dr. Leena Rao',category:'Science',price:629,description:'Big scientific ideas told through the everyday world around us.',color:'#385c66',coverTitle:'A UNIVERSE WITHIN'},
+  {id:6,title:'Letters to the Sea',author:'Ivy Clarke',category:'Fiction',price:359,description:'A coastal mystery about memory, family, and second chances.',color:'#8c7954',coverTitle:'LETTERS TO THE SEA'},
+  {id:7,title:'Small Systems, Big Impact',author:'Kavya Iyer',category:'Technology',price:599,description:'How reliable systems are designed, tested, and improved.',color:'#4d7150',coverTitle:'SMALL SYSTEMS'},
+  {id:8,title:'Start With Why Not',author:'Rohan Kapoor',category:'Business',price:449,description:'A fresh approach to creativity, experimentation, and work.',color:'#b96e70',coverTitle:'START WITH WHY NOT'}
+];
+let books = [...sampleBooks];
+let cart = JSON.parse(localStorage.getItem('booknest-cart') || '[]');
+const $ = (id) => document.getElementById(id);
+function money(value){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value)}
+function saveCart(){localStorage.setItem('booknest-cart',JSON.stringify(cart));renderCart()}
+function notify(message){const toast=$('toast');toast.textContent=message;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}
+function renderBooks(){
+  const query=$('searchInput').value.trim().toLowerCase();const category=$('categoryFilter').value;const sort=$('sortSelect').value;
+  let filtered=books.filter(b=>(b.title+' '+b.author+' '+b.category).toLowerCase().includes(query)&&(category==='all'||b.category===category));
+  if(sort==='price-low')filtered.sort((a,b)=>a.price-b.price);if(sort==='price-high')filtered.sort((a,b)=>b.price-a.price);if(sort==='title')filtered.sort((a,b)=>a.title.localeCompare(b.title));
+  $('bookGrid').innerHTML=filtered.length?filtered.map(b=>`<article class="book-card"><div class="cover" style="background:${b.color||'#456b58'}"><div class="cover-inner"><span class="cover-title">${escapeHtml(b.coverTitle||b.title.toUpperCase())}</span><span class="cover-author">${escapeHtml(b.author)}</span></div></div><span class="category">${escapeHtml(b.category)}</span><h3>${escapeHtml(b.title)}</h3><p class="author">by ${escapeHtml(b.author)}</p><div class="card-bottom"><span class="price">${money(Number(b.price))}</span><button class="add-button" data-add="${b.id}" aria-label="Add ${escapeHtml(b.title)} to cart">+</button></div></article>`).join(''):'<div class="empty-state">No books match your search. Try another title or category.</div>';
+}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addToCart(id){const book=books.find(b=>Number(b.id)===Number(id));if(!book)return;const line=cart.find(i=>Number(i.id)===Number(id));if(line)line.quantity++;else cart.push({id:book.id,title:book.title,author:book.author,price:Number(book.price),quantity:1});saveCart();notify(`${book.title} added to your bag`)}
+function changeQuantity(id,delta){const line=cart.find(i=>Number(i.id)===Number(id));if(!line)return;line.quantity+=delta;if(line.quantity<=0)cart=cart.filter(i=>Number(i.id)!==Number(id));saveCart()}
+function renderCart(){const count=cart.reduce((sum,i)=>sum+i.quantity,0);$('cartCount').textContent=count;$('cartItems').innerHTML=cart.length?cart.map(i=>`<div class="cart-line"><div><h3>${escapeHtml(i.title)}</h3><p>${escapeHtml(i.author)} · ${money(i.price)}</p><div class="quantity-controls"><button data-qty="${i.id}" data-delta="-1" aria-label="Decrease quantity">−</button><span>${i.quantity}</span><button data-qty="${i.id}" data-delta="1" aria-label="Increase quantity">+</button></div></div><strong>${money(i.price*i.quantity)}</strong></div>`).join(''):'<p class="muted" style="padding:24px 0">Your bag is empty. Add a book to get started.</p>';$('cartTotal').textContent=money(cart.reduce((sum,i)=>sum+i.price*i.quantity,0));$('checkoutButton').disabled=!cart.length;$('checkoutButton').style.opacity=cart.length?1:.5}
+function openCart(open){$('cartDrawer').classList.toggle('open',open);$('cartDrawer').setAttribute('aria-hidden',String(!open));document.body.style.overflow=open?'hidden':''}
+async function loadBooks(){if(!API_BASE_URL)return;try{const response=await fetch(`${API_BASE_URL}/books`);if(!response.ok)throw new Error('API request failed');const data=await response.json();books=Array.isArray(data)?data:(data.books||[]);renderBooks()}catch(error){console.warn('Could not load API catalog; using sample books.',error)}}
+$('bookGrid').addEventListener('click',e=>{const button=e.target.closest('[data-add]');if(button)addToCart(button.dataset.add)});
+$('cartItems').addEventListener('click',e=>{const button=e.target.closest('[data-qty]');if(button)changeQuantity(button.dataset.qty,Number(button.dataset.delta))});
+$('searchInput').addEventListener('input',renderBooks);$('categoryFilter').addEventListener('change',renderBooks);$('sortSelect').addEventListener('change',renderBooks);$('cartButton').addEventListener('click',()=>openCart(true));$('closeCart').addEventListener('click',()=>openCart(false));$('cartDrawer').addEventListener('click',e=>{if(e.target===$('cartDrawer'))openCart(false)});
+$('checkoutButton').addEventListener('click',async()=>{if(!cart.length)return;if(!API_BASE_URL){notify('Demo checkout only — connect the API to submit orders.');return}try{const response=await fetch(`${API_BASE_URL}/orders`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:cart.map(i=>({book_id:i.id,quantity:i.quantity}))})});const data=await response.json();if(!response.ok)throw new Error(data.message||'Order could not be created');cart=[];saveCart();openCart(false);notify(`Order placed! Reference: ${data.order_id||'created'}`)}catch(error){notify(error.message||'Order failed. Please try again.')}});
+renderBooks();renderCart();loadBooks();

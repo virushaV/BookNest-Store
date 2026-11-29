@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNest | Discover your next read</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">B</span> BookNest</a>
+    <nav><a href="#catalog">Books</a><a href="#about">About</a><button id="cartButton" class="cart-button">Cart <span id="cartCount">0</span></button></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p><h1>Stories worth<br/><em>staying up for.</em></h1><p>Explore handpicked reads, timeless classics, and fresh ideas for every kind of reader.</p><a class="primary-button" href="#catalog">Explore books <span>→</span></a></div>
+      <div class="hero-art" aria-label="Decorative book illustration"><div class="sun"></div><div class="book book-one"><span>THE ART<br/>OF IDEAS</span></div><div class="book book-two"><span>SMALL<br/>WONDERS</span></div><div class="book book-three"><span>WILD<br/>WORLDS</span></div><div class="plant">✳</div></div>
+    </section>
+    <section id="catalog" class="catalog-section">
+      <div class="section-heading"><div><p class="eyebrow">THE BOOKSHELF</p><h2>Find your next favorite</h2></div><p class="muted">Curated for curious minds.</p></div>
+      <div class="toolbar"><input id="searchInput" type="search" placeholder="Search by title or author…" aria-label="Search books"/><select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option><option>Fiction</option><option>Technology</option><option>Business</option><option>Self-help</option><option>Science</option></select><select id="sortSelect" aria-label="Sort books"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="title">Title A–Z</option></select></div>
+      <div id="bookGrid" class="book-grid" aria-live="polite"></div>
+    </section>
+    <section id="about" class="about-strip"><div><p class="eyebrow">MADE FOR READERS</p><h2>A little more wonder<br/>in every delivery.</h2></div><p>BookNest is a starter bookstore experience built to demonstrate a serverless AWS storefront. The included sample catalog is fictional demo data; connect the API and database before accepting real orders.</p></section>
+  </main>
+  <footer><a class="brand" href="index.html"><span class="brand-mark">B</span> BookNest</a><span>Read widely. Stay curious.</span><span>Demo storefront · No real payments</span></footer>
+  <div id="cartDrawer" class="cart-drawer" aria-hidden="true"><div class="cart-panel"><div class="cart-head"><h2>Your bag</h2><button id="closeCart" class="icon-button" aria-label="Close cart">✕</button></div><div id="cartItems"></div><div class="cart-bottom"><div class="total-row"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div><button id="checkoutButton" class="primary-button full-width">Continue to checkout</button><p class="small-note">Demo only: checkout does not collect payment details.</p></div></div></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
